@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1021">
+  <title>Rooftop Cat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--
+    Rooftop Cat — based on "Cat Rooftop Adventure" by FPSVlad (js13kGames 2025), MIT License.
+    Rebuilt for PewPlay: responsive layout, touch controls, pause, mute and saved best score.
+  -->
+  <main id="app">
+    <canvas id="game" aria-label="Rooftop Cat game area"></canvas>
+
+    <div id="hud" aria-live="polite">
+      <div class="hud-stats">
+        <span class="stat"><span class="label">Score</span> <b id="score">0</b></span>
+        <span class="stat"><span class="label">Fish</span> <b id="fish-count">0</b></span>
+        <span class="stat"><span class="label">Best</span> <b id="best">0</b></span>
+      </div>
+      <div class="hud-buttons">
+        <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute sound" title="Mute (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg>
+        </button>
+        <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="touch-controls" aria-hidden="true">
+      <div id="dpad">
+        <div class="pad-half" data-dir="-1"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8z"/></svg></div>
+        <div class="pad-half" data-dir="1"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8z"/></svg></div>
+      </div>
+      <div id="jump-btn"><span>JUMP</span></div>
+    </div>
+
+    <section id="start-screen" class="screen">
+      <div class="panel">
+        <h1>Rooftop Cat</h1>
+        <p class="intro">Help the cat climb as high as it can across the night-time rooftops!</p>
+        <ul class="rules">
+          <li>The roofs keep sliding down: don't fall off the bottom.</li>
+          <li>Grab fish for 50 bonus points.</li>
+          <li>One jump can clear two rooftops at once!</li>
+        </ul>
+        <div class="keys only-keys">
+          <span class="key">←</span><span class="key">→</span><span class="key wide">Space</span>
+        </div>
+        <p class="only-keys hint">Move with the arrow keys (or A / D), jump with Space.</p>
+        <p class="only-touch hint">Use ◀ ▶ to move and JUMP to leap.</p>
+        <button id="start-button" class="big-btn" type="button">Start</button>
+      </div>
+    </section>
+
+    <section id="pause-screen" class="screen hidden">
+      <div class="panel">
+        <h1>Paused</h1>
+        <button id="resume-button" class="big-btn" type="button">Resume</button>
+      </div>
+    </section>
+
+    <section id="game-over-screen" class="screen hidden">
+      <div class="panel">
+        <h1>The cat fell!</h1>
+        <div class="result-label">Your score</div>
+        <div id="final-score">0</div>
+        <div id="final-details"></div>
+        <div id="new-best" class="hidden">New best score!</div>
+        <button id="restart-button" class="big-btn" type="button">Play again</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

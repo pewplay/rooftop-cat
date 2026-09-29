@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Rooftop Cat",
+  "description": "Leap a black cat from roof to roof under the full moon, grab fish and climb as high as you can in this free endless jumper in your browser.",
+  "about": "Rooftop Cat is a night-time endless climber. A little black cat stands on the rooftops of a sleeping city while the roofs keep sliding down the screen. Run left and right, time your jumps and hop from roof to roof before the one under your paws disappears off the bottom.\n\nEvery new roof you land on is worth 10 points, and red fish that pop up on the roofs above give 50 more. One jump is strong enough to clear two rooftops at once, so picking the right landing spot matters, and the rooftops scroll faster the higher your score climbs. Your best score is saved, so there is always a record to beat.\n\nOriginally created by FPSVlad for js13kGames 2025 as Cat Rooftop Adventure.",
+  "howToPlay": "Move the cat left and right and jump onto the rooftops above you. Each new roof you land on scores 10 points and each fish scores 50. The roofs keep moving down and speed up as your score grows. The game ends when the cat falls off the bottom of the screen.",
+  "controls": [
+    { "input": "← → / A D", "action": "Move left and right" },
+    { "input": "Space / ↑ / W", "action": "Jump" },
+    { "input": "On-screen buttons", "action": "Move with ◀ ▶ and jump with JUMP on touch screens" },
+    { "input": "P / Esc", "action": "Pause and resume" },
+    { "input": "M", "action": "Mute or unmute sound" }
+  ],
+  "tips": [
+    "A full jump reaches two roofs up, so aim for the higher one when it is within reach.",
+    "Stay near the top half of the screen to keep time to react when the roofs speed up.",
+    "Only go for a fish when it sits on a roof you can safely land on.",
+    "You can still jump once after walking off the edge of a roof, which can save a bad step."
+  ],
+  "faq": [
+    { "question": "Is Rooftop Cat free to play?", "answer": "Yes. Rooftop Cat is completely free and runs in your browser with no download or sign-up." },
+    { "question": "Can I play Rooftop Cat on a phone or tablet?", "answer": "Yes. On touch screens you get on-screen arrow and JUMP buttons, and the game fits both portrait and landscape." },
+    { "question": "Why do the rooftops move faster over time?", "answer": "The scrolling speed goes up every 200 points, so the higher you climb the quicker you have to jump." }
+  ],
+  "category": "Arcade",
+  "tags": ["cat", "platformer", "endless", "jumping", "arcade", "js13k"],
+  "author": "FPSVlad",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.png",
+  "screenshots": ["screenshots/1.png", "screenshots/2.png", "screenshots/3.png"],
+  "added": "2026-09-28",
+  "draft": false
+}
