@@ -1,81 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0c1021">
+  <meta name="theme-color" content="#141b3d">
   <title>Rooftop Cat</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!--
-    Rooftop Cat — based on "Cat Rooftop Adventure" by FPSVlad (js13kGames 2025), MIT License.
-    Rebuilt for PewPlay: responsive layout, touch controls, pause, mute and saved best score.
-  -->
   <main id="app">
-    <canvas id="game" aria-label="Rooftop Cat game area"></canvas>
-
-    <div id="hud" aria-live="polite">
-      <div class="hud-stats">
-        <span class="stat"><span class="label">Score</span> <b id="score">0</b></span>
-        <span class="stat"><span class="label">Fish</span> <b id="fish-count">0</b></span>
-        <span class="stat"><span class="label">Best</span> <b id="best">0</b></span>
-      </div>
-      <div class="hud-buttons">
-        <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute sound" title="Mute (M)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg>
-        </button>
-        <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause" title="Pause (P)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div id="touch-controls" aria-hidden="true">
-      <div id="dpad">
-        <div class="pad-half" data-dir="-1"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8z"/></svg></div>
-        <div class="pad-half" data-dir="1"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8z"/></svg></div>
-      </div>
-      <div id="jump-btn"><span>JUMP</span></div>
-    </div>
-
-    <section id="start-screen" class="screen">
-      <div class="panel">
-        <h1>Rooftop Cat</h1>
-        <p class="intro">Help the cat climb as high as it can across the night-time rooftops!</p>
-        <ul class="rules">
-          <li>The roofs keep sliding down: don't fall off the bottom.</li>
-          <li>Grab fish for 50 bonus points.</li>
-          <li>One jump can clear two rooftops at once!</li>
-        </ul>
-        <div class="keys only-keys">
-          <span class="key">←</span><span class="key">→</span><span class="key wide">Space</span>
+    <section id="play" class="hidden" aria-label="Rooftop Cat game">
+      <header id="head">
+        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Height</span><span id="stat-height" class="stat-value">0 m</span></div>
+        <div class="stat"><span class="stat-label">Fish</span><span id="stat-fish" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Milk shield</span><span id="stat-shield" class="stat-value">—</span></div>
+        <div class="topbar">
+          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+          </button>
+          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
         </div>
-        <p class="only-keys hint">Move with the arrow keys (or A / D), jump with Space.</p>
-        <p class="only-touch hint">Use ◀ ▶ to move and JUMP to leap.</p>
-        <button id="start-button" class="big-btn" type="button">Start</button>
+      </header>
+      <div id="stage">
+        <canvas id="game" width="960" height="600" role="img" aria-label="A little cat with a coral scarf leaping from rooftop to rooftop under the full moon, collecting fish while the roofs slide down the screen."></canvas>
+        <div id="banner" class="hidden" aria-hidden="true"></div>
+        <div id="touch">
+          <button id="btn-left" type="button" aria-label="Move left">◀</button>
+          <button id="btn-right" type="button" aria-label="Move right">▶</button>
+          <button id="btn-jump" type="button" aria-label="Jump">JUMP</button>
+        </div>
+      </div>
+      <p id="log" aria-live="polite">Leap from roof to roof and do not let the city slide away beneath you.</p>
+      <p id="hint"><strong>← → / A D</strong> run, <strong>Space / ↑ / W</strong> jump — hold for a higher leap, one jump clears two roofs. Land on the <strong>paw print</strong> for a <strong>purrfect landing +15</strong>. <strong>Fish +50</strong>, golden fish <strong>★ +150</strong>, a <strong>milk saucer</strong> saves you from one fall. Cracked <strong>✕ roofs</strong> crumble under your paws, striped <strong>▲ awnings</strong> bounce you sky-high, <strong>⇄ roofs</strong> slide sideways. You wrap around the screen edges. <strong>Esc</strong> pauses, <strong>M</strong> sound.</p>
+    </section>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#141b3d"/><circle cx="39" cy="13" r="7" fill="#ffe9a8"/><path d="M4 52V34h16v18zM30 52V28h18v24z" fill="#232c5e"/><path d="M2 34h20M28 28h22" stroke="#ff6b5e" stroke-width="3"/><circle cx="17" cy="25" r="6" fill="#1d2447"/><path d="M12 21l-1-6 6 4M22 21l1-6-6 4" fill="#1d2447"/><circle cx="15" cy="25" r="1.2" fill="#ffe45e"/><circle cx="19" cy="25" r="1.2" fill="#ffe45e"/><path d="M11 30q6 3 12 0" stroke="#ff6b5e" stroke-width="3" fill="none"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Rooftop Cat</h1>
+            <p class="pp-start-lead">The city sleeps, the moon is full and the rooftops will not sit still. Leap higher and higher, snatch every fish you dare, and do not let the roofs slide away beneath your paws.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 480 150" aria-hidden="true"><rect width="480" height="150" fill="#141b3d"/><circle cx="412" cy="62" r="24" fill="#ffe9a8"/><circle cx="60" cy="26" r="2.4" fill="#fff"/><circle cx="150" cy="16" r="2" fill="#fff"/><circle cx="260" cy="30" r="2.4" fill="#fff"/><circle cx="330" cy="14" r="2" fill="#fff"/><path d="M0 150V96h110v54zM150 150V74h120v76zM330 150V104h150v46z" fill="#232c5e"/><path d="M0 96h110M150 74h120M330 104h150" stroke="#ff6b5e" stroke-width="6"/><g fill="#ffe9a8"><rect x="24" y="112" width="12" height="14"/><rect x="58" y="112" width="12" height="14"/><rect x="186" y="92" width="12" height="14"/><rect x="222" y="92" width="12" height="14"/><rect x="376" y="120" width="12" height="14"/></g><ellipse cx="210" cy="72" rx="26" ry="17" fill="#1d2447"/><circle cx="234" cy="62" r="13" fill="#1d2447"/><path d="M225 53l-2-12 12 8M243 53l2-12-12 8" fill="#1d2447"/><circle cx="230" cy="62" r="2.2" fill="#ffe45e"/><circle cx="239" cy="62" r="2.2" fill="#ffe45e"/><path d="M186 72q-20 2-24-16" stroke="#1d2447" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M222 74q12 6 24 0" stroke="#ff6b5e" stroke-width="6" fill="none"/><path d="M96 78q14-12 28 0-14 12-28 0z" fill="#ff8a5e"/><path d="M96 78l-12-8v16z" fill="#ff8a5e"/><circle cx="116" cy="75" r="2.4" fill="#141b3d"/></svg>
+            <h2 class="pp-mode-title">How high can one cat climb?</h2>
+            <p class="pp-mode-text"><strong>Gentle</strong>: slow roofs, wide landings, milk shield fitted. <strong>Classic</strong>: the pure climb. <strong>Moonrush ×1.5</strong>: fast roofs, narrow landings, score and a half. Fish +50, purrfect landing +15.</p>
+            <div class="pp-seg" role="group" aria-label="Mode">
+              <button type="button" data-mode="gentle">Gentle</button>
+              <button type="button" data-mode="classic">Classic</button>
+              <button type="button" data-mode="moonrush">Moonrush ×1.5</button>
+            </div>
+            <button id="btn-play" class="pp-btn primary" type="button">Start climbing!</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
       </div>
     </section>
 
-    <section id="pause-screen" class="screen hidden">
-      <div class="panel">
-        <h1>Paused</h1>
-        <button id="resume-button" class="big-btn" type="button">Resume</button>
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#141b3d"/><circle cx="39" cy="13" r="7" fill="#ffe9a8"/><path d="M4 52V34h16v18zM30 52V28h18v24z" fill="#232c5e"/><circle cx="17" cy="25" r="6" fill="#1d2447"/><path d="M12 21l-1-6 6 4M22 21l1-6-6 4" fill="#1d2447"/><circle cx="15" cy="25" r="1.2" fill="#ffe45e"/><circle cx="19" cy="25" r="1.2" fill="#ffe45e"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h2 id="ov-name" class="pp-title"></h2>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <dl id="ov-stats"></dl>
+        <div class="pp-actions">
+          <button id="ov-main" class="pp-btn primary" type="button">Climb again</button>
+          <button id="ov-menu" class="pp-btn ghost" type="button">Back to start</button>
+        </div>
       </div>
-    </section>
-
-    <section id="game-over-screen" class="screen hidden">
-      <div class="panel">
-        <h1>The cat fell!</h1>
-        <div class="result-label">Your score</div>
-        <div id="final-score">0</div>
-        <div id="final-details"></div>
-        <div id="new-best" class="hidden">New best score!</div>
-        <button id="restart-button" class="big-btn" type="button">Play again</button>
-      </div>
-    </section>
+    </div>
   </main>
-
   <script src="game.js"></script>
 </body>
 </html>
