@@ -1,1 +1,79 @@
-{"$schema":"https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json","about":"The city sleeps, the moon is full and the rooftops will not sit still. Rooftop Cat is an endless night climb: run left and right, time your leaps and hop from roof to roof before the one under your paws slides off the bottom of the screen. One good jump clears two roofs at once, and you wrap around the edges of the screen, so a roof that looks out of reach may only be a dash the other way.\n\nEvery new roof is worth 10 points. Land right on the golden paw print for a purrfect landing worth 15 more, snatch fish for 50 and the rare golden fish for 150, and grab a milk saucer to forgive one fall. The roofs themselves join in as you climb: cracked roofs crumble under your paws, striped awnings bounce you sky-high and some roofs slide sideways while you stand on them. The higher you get, the faster the city slides away.\n\nGentle mode slows the roofs, widens the landings and fits a milk shield from the start. Classic is the pure climb, and Moonrush makes everything faster and narrower for score and a half. Your best score per mode is saved on your device.","added":"2026-09-28","author":"PewPlay","category":"Arcade","controls":[{"action":"Run left and right (you wrap around the edges)","input":"← → / A D"},{"action":"Jump — hold for a higher leap","input":"Space / ↑ / W"},{"action":"Move with ◀ ▶ and jump with JUMP on touch screens","input":"On-screen buttons"},{"action":"Pause or resume","input":"Esc / P"},{"action":"Mute or unmute","input":"M"}],"cover":"cover.png","description":"Leap a little cat with a coral scarf from roof to roof under the full moon, catch fish and climb as high as you can in this free endless jumper in your browser.","draft":false,"faq":[{"answer":"Yes. Rooftop Cat is completely free and runs right in your browser, with no download or sign-up.","question":"Is Rooftop Cat free to play?"},{"answer":"Yes. On touch screens you get on-screen arrow and JUMP buttons, and it works in both portrait and landscape.","question":"Can I play Rooftop Cat on a phone or tablet?"},{"answer":"The scrolling speed rises with every roof you climb, so the higher you get the quicker you have to leap. Gentle mode keeps it slower for longer.","question":"Why do the rooftops slide faster over time?"},{"answer":"Yes. Your best score for each mode is saved in your browser.","question":"Is my best score saved?"}],"howToPlay":"Run with the arrow keys or A and D, jump with Space, Up or W — hold for a higher leap. Land on new roofs to score, aim for the paw print in the middle, catch fish and milk saucers, and do not let the scrolling roofs carry you off the bottom. On touch screens use the on-screen arrows and JUMP button.","orientation":"any","playMode":"SinglePlayer","screenshots":["screenshots/1.png","screenshots/2.png","screenshots/3.png"],"tags":["cat","platformer","endless","jumping","arcade","climbing"],"tips":["A full jump clears two roofs, so aim high when the next roof is within reach.","The golden paw print marks the middle of each roof: land on it for a purrfect +15.","Cracked roofs with ✕ marks crumble after less than a second — keep moving.","Striped awnings bounce you far higher than a jump; use them to skip whole rows.","You wrap around the screen edges, so sometimes the shortest way to a roof is off the other side.","A milk saucer forgives one fall, but only one — spend it wisely."],"title":"Rooftop Cat"}
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "about": "The city sleeps, the moon is full and the rooftops will not sit still. Rooftop Cat is an endless night climb: run left and right, time your leaps and hop from roof to roof before the one under your paws slides off the bottom of the screen. One good jump clears two roofs at once, and you wrap around the edges of the screen, so a roof that looks out of reach may only be a dash the other way.\n\nEvery new roof is worth 10 points. Land right on the golden paw print for a purrfect landing worth 15 more, snatch fish for 50 and the rare golden fish for 150, and grab a milk saucer to forgive one fall. The roofs themselves join in as you climb: cracked roofs crumble under your paws, striped awnings bounce you sky-high and some roofs slide sideways while you stand on them. The higher you get, the faster the city slides away.\n\nGentle mode slows the roofs, widens the landings and fits a milk shield from the start. Classic is the pure climb, and Moonrush makes everything faster and narrower for score and a half. Your best score per mode is saved on your device.",
+  "added": "2026-09-28",
+  "author": "PewPlay",
+  "category": "Arcade",
+  "controls": [
+    {
+      "action": "Run left and right (you wrap around the edges)",
+      "input": "← → / A D"
+    },
+    {
+      "action": "Jump — hold for a higher leap",
+      "input": "Space / ↑ / W"
+    },
+    {
+      "action": "Steer left and right with the stick under your left thumb; hold JUMP for a higher leap (touch screens)",
+      "input": "Floating stick + JUMP button"
+    },
+    {
+      "action": "Pause or resume",
+      "input": "Esc / P"
+    },
+    {
+      "action": "Mute or unmute",
+      "input": "M"
+    },
+    {
+      "input": "Red button (top-right)",
+      "action": "Fullscreen on or off"
+    }
+  ],
+  "cover": "cover.png",
+  "description": "Leap a little cat with a coral scarf from roof to roof under the full moon, catch fish and climb as high as you can in this free endless jumper in your browser.",
+  "draft": false,
+  "faq": [
+    {
+      "answer": "Yes. Rooftop Cat is completely free and runs right in your browser, with no download or sign-up.",
+      "question": "Is Rooftop Cat free to play?"
+    },
+    {
+      "answer": "Yes. On touch screens you steer with a floating stick that appears where your left thumb lands and jump with the JUMP button, in both portrait and landscape. The red button top-right switches to fullscreen where the browser supports it.",
+      "question": "Can I play Rooftop Cat on a phone or tablet?"
+    },
+    {
+      "answer": "The scrolling speed rises with every roof you climb, so the higher you get the quicker you have to leap. Gentle mode keeps it slower for longer.",
+      "question": "Why do the rooftops slide faster over time?"
+    },
+    {
+      "answer": "Yes. Your best score for each mode is saved in your browser.",
+      "question": "Is my best score saved?"
+    }
+  ],
+  "howToPlay": "Run with the arrow keys or A and D, jump with Space, Up or W — hold for a higher leap. Land on new roofs to score, aim for the paw print in the middle, catch fish and milk saucers, and do not let the scrolling roofs carry you off the bottom. On touch screens steer with the floating stick where your left thumb lands and hold the JUMP button for a higher leap. The red button top-right switches to fullscreen.",
+  "orientation": "any",
+  "playMode": "SinglePlayer",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
+  "tags": [
+    "cat",
+    "platformer",
+    "endless",
+    "jumping",
+    "arcade",
+    "climbing"
+  ],
+  "tips": [
+    "A full jump clears two roofs, so aim high when the next roof is within reach.",
+    "The golden paw print marks the middle of each roof: land on it for a purrfect +15.",
+    "Cracked roofs with ✕ marks crumble after less than a second — keep moving.",
+    "Striped awnings bounce you far higher than a jump; use them to skip whole rows.",
+    "You wrap around the screen edges, so sometimes the shortest way to a roof is off the other side.",
+    "A milk saucer forgives one fall, but only one — spend it wisely."
+  ],
+  "title": "Rooftop Cat"
+}

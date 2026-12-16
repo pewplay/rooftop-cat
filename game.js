@@ -1,4 +1,9 @@
-/* Rooftop Cat — an original PewPlay game. Code, art and sounds drawn/generated here. */
+/* Rooftop Cat — an original PewPlay game. Code, art and sounds drawn/generated here.
+ * Rifacimento profondo: zero-bar HUD (mode top-left, big score
+ * scoreboard top-centre, red fullscreen top-right also in menu,
+ * Esc exits fullscreen without pausing), full-screen canvas with
+ * sky/city filling around the logical 960-wide scene, floating
+ * stick + JUMP on touch only. Gameplay and physics unchanged. */
 (function () {
   'use strict';
   var W = 960, H = 600, ROW = 112;
@@ -6,6 +11,26 @@
   var ctx = canvas.getContext('2d');
   var $ = function (id) { return document.getElementById(id); };
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Full-screen view: the logical scene stays 960 wide (wrap edges
+     always visible); viewH grows/shrinks with the aspect ratio and
+     sky + city fill whatever is left around it. */
+  var view = { vw: 960, vh: 600, dpr: 1, scale: 1, offX: 0, offY: 0, viewH: 600, top: 0 };
+  function resize() {
+    var vw = canvas.clientWidth || window.innerWidth;
+    var vh = canvas.clientHeight || window.innerHeight;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(vw * dpr) || canvas.height !== Math.round(vh * dpr)) {
+      canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
+    }
+    var viewH = Math.max(560, Math.min(1180, W * vh / vw));
+    var scale = Math.min(vw / W, vh / viewH);
+    view = { vw: vw, vh: vh, dpr: dpr, scale: scale,
+             offX: (vw - W * scale) / 2,
+             offY: Math.max(0, (vh - viewH * scale) * 0.72),
+             viewH: viewH, top: H - viewH };
+  }
+  window.addEventListener('resize', resize);
 
   var MODES = {
     gentle:   { label: 'Gentle',       scroll0: 36, scrollMax: 95,  roofW: [195, 285], shield: true,  crumbleFrom: 14, mult: 1 },
@@ -106,7 +131,7 @@
       cat: { x: W / 2, y: 520, vx: 0, vy: 0, face: 1, ground: null, coyote: 0, buffer: 0, runT: 0 }
     };
     var y = 520, center = W / 2;
-    while (y > -160) {
+    while (y > view.top - 180) {
       var roof = newRoof(S.nextId++, y, center);
       center = roof.x + roof.w / 2;
       S.roofs.push(roof);
@@ -114,14 +139,16 @@
     }
     S.cat.ground = S.roofs[0];
     $('start').classList.add('hidden');
-    $('play').classList.remove('hidden');
+    ['hud-mode', 'scoreboard', 'log', 'touch', 'btn-pause', 'btn-sound'].forEach(function (id) {
+      $(id).classList.remove('hidden');
+    });
     hideOverlay();
     log('Leap from roof to roof — fish are worth 50, the paw print 15 more.');
     syncHud(); syncModeButtons();
   }
   function topRoof() { return S.roofs[S.roofs.length - 1]; }
   function ensureRoofs() {
-    while (topRoof().y > -160) {
+    while (topRoof().y > view.top - 180) {
       var prev = topRoof();
       S.roofs.push(newRoof(S.nextId++, prev.y - ROW, prev.baseX + prev.w / 2));
     }
@@ -149,6 +176,9 @@
   }
   function syncHud() {
     if (!S) return;
+    $('mode-name').textContent = MODES[S.mode].label;
+    $('mode-sub').textContent = 'Best ' + best(S.mode) +
+      (MODES[S.mode].mult > 1 ? ' · score ×1.5' : ' · endless climb');
     $('stat-score').textContent = S.score;
     $('stat-height').textContent = S.height + ' m';
     $('stat-fish').textContent = S.fish;
@@ -225,6 +255,7 @@
   }
   document.addEventListener('keydown', function (e) {
     var k = e.key;
+    if (k === 'Escape' && fsElement()) return; /* Esc exits fullscreen, no pause */
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].indexOf(k) >= 0) e.preventDefault();
     if (e.repeat) return;
     keys[k.toLowerCase()] = true;
@@ -242,9 +273,43 @@
     el.addEventListener('pointerdown', function (e) { e.preventDefault(); el.setPointerCapture(e.pointerId); down(); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.preventDefault(); up(); }); });
   }
-  bindHold('btn-left', function () { keys.touchleft = true; }, function () { keys.touchleft = false; });
-  bindHold('btn-right', function () { keys.touchright = true; }, function () { keys.touchright = false; });
   bindHold('btn-jump', pressJump, releaseJump);
+  /* floating stick: appears where the left thumb lands, drag steers */
+  var stickZone = $('stick-zone'), stickBase = $('stick-base'), stickKnob = $('stick-knob');
+  var stick = { id: null, cx: 0, cy: 0 };
+  function stickMove(e) {
+    var dx = Math.max(-36, Math.min(36, e.clientX - stick.cx));
+    var dy = Math.max(-36, Math.min(36, e.clientY - stick.cy));
+    stickKnob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
+    keys.touchleft = dx < -12;
+    keys.touchright = dx > 12;
+  }
+  function stickEnd(e) {
+    if (stick.id !== e.pointerId) return;
+    stick.id = null;
+    keys.touchleft = keys.touchright = false;
+    stickZone.classList.remove('active');
+    stickBase.style.left = ''; stickBase.style.top = '';
+    stickBase.style.bottom = ''; stickBase.style.transform = '';
+    stickKnob.style.transform = '';
+  }
+  stickZone.addEventListener('pointerdown', function (e) {
+    if (stick.id !== null) return;
+    e.preventDefault();
+    stick.id = e.pointerId; stick.cx = e.clientX; stick.cy = e.clientY;
+    try { stickZone.setPointerCapture(e.pointerId); } catch (err) {}
+    stickBase.style.left = e.clientX + 'px';
+    stickBase.style.top = e.clientY + 'px';
+    stickBase.style.bottom = 'auto';
+    stickBase.style.transform = 'translate(-50%, -50%)';
+    stickZone.classList.add('active');
+    stickMove(e);
+  });
+  stickZone.addEventListener('pointermove', function (e) {
+    if (stick.id === e.pointerId) stickMove(e);
+  });
+  stickZone.addEventListener('pointerup', stickEnd);
+  stickZone.addEventListener('pointercancel', stickEnd);
   canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); pressJump(); });
   canvas.addEventListener('pointerup', releaseJump);
   document.querySelectorAll('[data-mode]').forEach(function (b) {
@@ -257,9 +322,38 @@
     if (overlayKind === 'pause') pause(false);
     else start(S ? S.mode : mode);
   });
+  /* fullscreen: red button inside the game, also in menu.
+     iPhone Safari has no element fullscreen: hidden there.
+     If the request is refused (iframe) it hides itself. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); audio();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
   $('ov-menu').addEventListener('click', function () {
     hideOverlay();
-    $('play').classList.add('hidden');
+    ['hud-mode', 'scoreboard', 'log', 'touch', 'btn-pause', 'btn-sound'].forEach(function (id) {
+      $(id).classList.add('hidden');
+    });
+    $('banner').classList.add('hidden');
     $('start').classList.remove('hidden');
     if (S) S.playing = false;
     syncRecord(); syncModeButtons();
@@ -422,15 +516,17 @@
     ctx.closePath();
   }
   function drawSkyline(off, base, color, winColor, seedBase, hMin, hMax) {
-    var bw = 118, start = Math.floor(off / bw) - 1;
-    for (var i = start; i < start + 11; i++) {
-      var h = hMin + hash(seedBase + i) * (hMax - hMin);
+    var bw = Math.max(62, Math.min(118, view.vw / 8)), u = bw / 118;
+    var start = Math.floor(off / bw) - 1;
+    for (var i = start; i < start + Math.ceil(view.vw / bw) + 3; i++) {
+      var h = (hMin + hash(seedBase + i) * (hMax - hMin)) * Math.max(0.55, u);
       var x = i * bw - (off % bw) - bw;
       ctx.fillStyle = color;
-      ctx.fillRect(x, base - h, bw - 14, h);
+      ctx.fillRect(x, base - h, bw - 14 * u, h);
       ctx.fillStyle = winColor;
       for (var wy = 0; wy < 5; wy++) for (var wx = 0; wx < 3; wx++) {
-        if (hash(seedBase + i * 31 + wy * 7 + wx) > 0.55) ctx.fillRect(x + 14 + wx * 30, base - h + 16 + wy * 34, 13, 17);
+        if (hash(seedBase + i * 31 + wy * 7 + wx) > 0.55)
+          ctx.fillRect(x + (14 + wx * 30) * u, base - h + (16 + wy * 34) * u, 13 * u, 17 * u);
       }
     }
   }
@@ -613,31 +709,60 @@
     }
   }
   function draw() {
+    resize();
+    var vw = view.vw, vh = view.vh;
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     var light = document.documentElement.getAttribute('data-theme') === 'light';
-    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    var sky = ctx.createLinearGradient(0, 0, 0, vh);
     if (light) { sky.addColorStop(0, '#ffd9a0'); sky.addColorStop(0.55, '#ffb8a5'); sky.addColorStop(1, '#c9a7e8'); }
     else { sky.addColorStop(0, '#0d1233'); sky.addColorStop(0.6, '#1a2150'); sky.addColorStop(1, '#33255e'); }
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, vw, vh);
     if (!light) {
       ctx.fillStyle = '#ffffff';
-      for (var i = 0; i < 90; i++) {
-        var sx = hash(i * 3) * W, sy = (hash(i * 7) * H + S.scrollOff * 0.06) % H;
+      for (var i = 0; i < 130; i++) {
+        var sx = hash(i * 3) * vw, sy = (hash(i * 7) * vh + S.scrollOff * 0.06) % vh;
         ctx.globalAlpha = reduced ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(S.t * 1.4 + i));
         ctx.fillRect(sx, sy, 2.2, 2.2);
       }
       ctx.globalAlpha = 1;
     }
-    /* moon / sun */
+    /* moon / sun, clear of the top-right buttons */
+    var moonX = vw - Math.max(96, vw * 0.1), moonY = Math.max(158, vh * 0.22);
+    var moonR = Math.max(30, Math.min(52, vw * 0.045));
+    var glow = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 2.6);
+    glow.addColorStop(0, light ? 'rgba(255,243,176,.55)' : 'rgba(255,233,168,.4)');
+    glow.addColorStop(1, 'rgba(255,233,168,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(moonX - moonR * 2.6, moonY - moonR * 2.6, moonR * 5.2, moonR * 5.2);
     ctx.fillStyle = light ? '#fff3b0' : '#ffe9a8';
-    ctx.beginPath(); ctx.arc(838, 92, 46, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2); ctx.fill();
     if (!light) {
       ctx.fillStyle = 'rgba(214,178,110,.5)';
-      [[822, 78, 9], [852, 104, 7], [838, 116, 5]].forEach(function (cr) {
-        ctx.beginPath(); ctx.arc(cr[0], cr[1], cr[2], 0, Math.PI * 2); ctx.fill();
+      [[-0.35, -0.3, 0.2], [0.3, 0.26, 0.15], [0, 0.52, 0.11]].forEach(function (cr) {
+        ctx.beginPath(); ctx.arc(moonX + cr[0] * moonR, moonY + cr[1] * moonR, cr[2] * moonR, 0, Math.PI * 2); ctx.fill();
       });
     }
-    drawSkyline(S.scrollOff * 0.12, H, light ? 'rgba(122,90,150,.55)' : 'rgba(24,30,72,.8)', 'rgba(255,233,168,.35)', 500, 130, 300);
-    drawSkyline(S.scrollOff * 0.3, H, light ? 'rgba(93,74,120,.75)' : 'rgba(16,20,52,.95)', 'rgba(255,233,168,.55)', 900, 80, 210);
+    var sceneBottom = view.offY + view.viewH * view.scale;
+    drawSkyline(S.scrollOff * 0.12, sceneBottom, light ? 'rgba(122,90,150,.55)' : 'rgba(24,30,72,.8)', 'rgba(255,233,168,.35)', 500, 130, 300);
+    drawSkyline(S.scrollOff * 0.3, vh, light ? 'rgba(93,74,120,.75)' : 'rgba(16,20,52,.95)', 'rgba(255,233,168,.55)', 900, 80, 210);
+    /* street-level city below the scene band (tall screens) */
+    if (sceneBottom < vh - 6) {
+      var cg = ctx.createLinearGradient(0, sceneBottom, 0, vh);
+      cg.addColorStop(0, light ? '#6d5484' : '#1d2447');
+      cg.addColorStop(1, light ? '#4a3866' : '#0d1233');
+      ctx.fillStyle = cg; ctx.fillRect(0, sceneBottom, vw, vh - sceneBottom);
+      ctx.fillStyle = '#ff6b5e'; ctx.fillRect(0, sceneBottom, vw, 4);
+      ctx.fillStyle = 'rgba(255,233,168,.8)';
+      for (var wy = sceneBottom + 18; wy < vh - 14; wy += 34) {
+        for (var wx = 18; wx < vw - 20; wx += 46) {
+          if (hash(wx * 0.37 + wy * 1.13) > 0.45) ctx.fillRect(wx, wy, 15, 19);
+        }
+      }
+    }
+    /* logical scene: roofs, cat, particles */
+    ctx.translate(view.offX, view.offY);
+    ctx.scale(view.scale, view.scale);
+    ctx.translate(0, -view.top);
     S.roofs.forEach(function (r) { drawRoof(r, light); });
     S.particles.forEach(function (p) {
       ctx.globalAlpha = 1 - p.t / p.life;
@@ -678,7 +803,8 @@
   S = { mode: mode, playing: false, paused: false, over: false, t: 0, score: 0, fish: 0, roofsClimbed: 0, height: 0, shield: false, scroll: 0, scrollOff: 0, roofs: [], nextId: 0, particles: [], floaters: [], bannerT: 0, mile: 0, squash: 0, shake: 0, cat: { x: W / 2, y: 520, vx: 0, vy: 0, face: 1, ground: null, coyote: 0, buffer: 0, runT: 0 } };
   rng = mulberry(7);
   var yy = 520, cc = W / 2;
-  while (yy > -160) { var rf = newRoof(S.nextId++, yy, cc); cc = rf.x + rf.w / 2; S.roofs.push(rf); yy -= ROW; }
+  resize();
+  while (yy > view.top - 180) { var rf = newRoof(S.nextId++, yy, cc); cc = rf.x + rf.w / 2; S.roofs.push(rf); yy -= ROW; }
   S.cat.ground = S.roofs[0];
 
   syncModeButtons(); syncRecord(); syncSound();
@@ -692,8 +818,8 @@
       S.shield = true;
       /* pose: cat mid-leap toward a fish roof, awning and crumble in view */
       var base = S.roofs[2];
-      S.cat.x = base.x + base.w / 2 - 60;
-      S.cat.y = base.y - 120;
+      S.cat.x = base.x + base.w / 2 + 90;
+      S.cat.y = base.y - 70;
       S.cat.vx = 260; S.cat.vy = -420; S.cat.face = 1; S.cat.ground = null;
       if (S.roofs[3]) S.roofs[3].treat = 'fish';
       if (S.roofs[4]) { S.roofs[4].type = 'awning'; S.roofs[4].treat = 'none'; }
