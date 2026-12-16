@@ -8,37 +8,47 @@
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="app">
-    <section id="play" class="hidden" aria-label="Rooftop Cat game">
-      <header id="head">
-        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Height</span><span id="stat-height" class="stat-value">0 m</span></div>
-        <div class="stat"><span class="stat-label">Fish</span><span id="stat-fish" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Milk shield</span><span id="stat-shield" class="stat-value">—</span></div>
-        <div class="topbar">
-          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-          </button>
-          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </header>
-      <div id="stage">
-        <canvas id="game" width="960" height="600" role="img" aria-label="A little cat with a coral scarf leaping from rooftop to rooftop under the full moon, collecting fish while the roofs slide down the screen."></canvas>
-        <div id="banner" class="hidden" aria-hidden="true"></div>
-        <div id="touch">
-          <button id="btn-left" type="button" aria-label="Move left">◀</button>
-          <button id="btn-right" type="button" aria-label="Move right">▶</button>
-          <button id="btn-jump" type="button" aria-label="Jump">JUMP</button>
-        </div>
+    <canvas id="game" width="960" height="600" role="img" aria-label="A little cat with a coral scarf leaping from rooftop to rooftop under the full moon, collecting fish while the roofs slide down the screen."></canvas>
+
+    <div id="hud-mode" class="hidden" aria-hidden="true">
+      <div class="mode-name" id="mode-name">Classic</div>
+      <div class="mode-sub" id="mode-sub">Best 0</div>
+    </div>
+    <div id="scoreboard" class="hidden" aria-hidden="true">
+      <div class="sb-main">
+        <span class="sb-label">Score</span>
+        <span class="sb-score" id="stat-score">0</span>
       </div>
-      <p id="log" aria-live="polite">Leap from roof to roof and do not let the city slide away beneath you.</p>
-      <p id="hint"><strong>← → / A D</strong> run, <strong>Space / ↑ / W</strong> jump — hold for a higher leap, one jump clears two roofs. Land on the <strong>paw print</strong> for a <strong>purrfect landing +15</strong>. <strong>Fish +50</strong>, golden fish <strong>★ +150</strong>, a <strong>milk saucer</strong> saves you from one fall. Cracked <strong>✕ roofs</strong> crumble under your paws, striped <strong>▲ awnings</strong> bounce you sky-high, <strong>⇄ roofs</strong> slide sideways. You wrap around the screen edges. <strong>Esc</strong> pauses, <strong>M</strong> sound.</p>
-    </section>
+      <div class="sb-side">
+        <span class="sb-row"><span>Height</span><b id="stat-height">0 m</b></span>
+        <span class="sb-row"><span>Fish</span><b id="stat-fish">0</b></span>
+        <span class="sb-row"><span>Milk shield</span><b id="stat-shield">—</b></span>
+      </div>
+    </div>
+    <div id="banner" class="hidden" aria-hidden="true"></div>
+    <p id="log" class="hidden" aria-live="polite">Leap from roof to roof and do not let the city slide away beneath you.</p>
+
+    <div id="corner">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn hidden" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div id="touch" class="hidden">
+      <div id="stick-zone" aria-hidden="true">
+        <div id="stick-base"><div id="stick-knob"></div></div>
+      </div>
+      <button id="btn-jump" type="button" aria-label="Jump">JUMP</button>
+    </div>
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
@@ -46,14 +56,14 @@
           <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#141b3d"/><circle cx="39" cy="13" r="7" fill="#ffe9a8"/><path d="M4 52V34h16v18zM30 52V28h18v24z" fill="#232c5e"/><path d="M2 34h20M28 28h22" stroke="#ff6b5e" stroke-width="3"/><circle cx="17" cy="25" r="6" fill="#1d2447"/><path d="M12 21l-1-6 6 4M22 21l1-6-6 4" fill="#1d2447"/><circle cx="15" cy="25" r="1.2" fill="#ffe45e"/><circle cx="19" cy="25" r="1.2" fill="#ffe45e"/><path d="M11 30q6 3 12 0" stroke="#ff6b5e" stroke-width="3" fill="none"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Rooftop Cat</h1>
-            <p class="pp-start-lead">The city sleeps, the moon is full and the rooftops will not sit still. Leap higher and higher, snatch every fish you dare, and do not let the roofs slide away beneath your paws.</p>
+            <p class="pp-start-lead">The city sleeps, the moon is full and the rooftops will not sit still. Leap higher and higher, snatch every fish you dare, and do not let the roofs slide away beneath your paws. On touch screens steer with the floating stick and hold JUMP for a higher leap — the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
             <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 480 150" aria-hidden="true"><rect width="480" height="150" fill="#141b3d"/><circle cx="412" cy="62" r="24" fill="#ffe9a8"/><circle cx="60" cy="26" r="2.4" fill="#fff"/><circle cx="150" cy="16" r="2" fill="#fff"/><circle cx="260" cy="30" r="2.4" fill="#fff"/><circle cx="330" cy="14" r="2" fill="#fff"/><path d="M0 150V96h110v54zM150 150V74h120v76zM330 150V104h150v46z" fill="#232c5e"/><path d="M0 96h110M150 74h120M330 104h150" stroke="#ff6b5e" stroke-width="6"/><g fill="#ffe9a8"><rect x="24" y="112" width="12" height="14"/><rect x="58" y="112" width="12" height="14"/><rect x="186" y="92" width="12" height="14"/><rect x="222" y="92" width="12" height="14"/><rect x="376" y="120" width="12" height="14"/></g><ellipse cx="210" cy="72" rx="26" ry="17" fill="#1d2447"/><circle cx="234" cy="62" r="13" fill="#1d2447"/><path d="M225 53l-2-12 12 8M243 53l2-12-12 8" fill="#1d2447"/><circle cx="230" cy="62" r="2.2" fill="#ffe45e"/><circle cx="239" cy="62" r="2.2" fill="#ffe45e"/><path d="M186 72q-20 2-24-16" stroke="#1d2447" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M222 74q12 6 24 0" stroke="#ff6b5e" stroke-width="6" fill="none"/><path d="M96 78q14-12 28 0-14 12-28 0z" fill="#ff8a5e"/><path d="M96 78l-12-8v16z" fill="#ff8a5e"/><circle cx="116" cy="75" r="2.4" fill="#141b3d"/></svg>
             <h2 class="pp-mode-title">How high can one cat climb?</h2>
-            <p class="pp-mode-text"><strong>Gentle</strong>: slow roofs, wide landings, milk shield fitted. <strong>Classic</strong>: the pure climb. <strong>Moonrush ×1.5</strong>: fast roofs, narrow landings, score and a half. Fish +50, purrfect landing +15.</p>
+            <p class="pp-mode-text"><strong>Gentle</strong>: slow roofs, wide landings, milk shield fitted. <strong>Classic</strong>: the pure climb. <strong>Moonrush ×1.5</strong>: fast roofs, narrow landings, score and a half. Fish +50, golden fish ★ +150, purrfect paw-print landing +15, milk saucer saves one fall. Cracked ✕ roofs crumble, striped ▲ awnings bounce you sky-high, ⇄ roofs slide sideways — and you wrap around the screen edges.</p>
             <div class="pp-seg" role="group" aria-label="Mode">
               <button type="button" data-mode="gentle">Gentle</button>
               <button type="button" data-mode="classic">Classic</button>
@@ -83,6 +93,5 @@
     </div>
   </main>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
