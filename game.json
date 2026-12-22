@@ -31,15 +31,24 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Leap a little cat with a coral scarf from roof to roof under the full moon, catch fish and climb as high as you can in this free endless jumper in your browser.",
+  "seoTitle": "Rooftop Cat: Free Endless Jumping Game Online",
+  "description": "Rooftop Cat is a free online endless jumper: leap from roof to roof under a full moon, catch fish and climb as high as you can.",
   "draft": false,
   "faq": [
+    {
+      "question": "How do you play Rooftop Cat?",
+      "answer": "Run left or right and jump onto higher roofs before the scrolling city carries you off the bottom. Hold jump for extra height and collect fish for bonus points."
+    },
+    {
+      "question": "What does the milk saucer do in Rooftop Cat?",
+      "answer": "A milk saucer forgives one fall. Gentle mode gives you a milk shield from the start, while in other situations you collect saucers during your climb."
+    },
     {
       "answer": "Yes. Rooftop Cat is completely free and runs right in your browser, with no download or sign-up.",
       "question": "Is Rooftop Cat free to play?"
     },
     {
-      "answer": "Yes. On touch screens you steer with a floating stick that appears where your left thumb lands and jump with the JUMP button, in both portrait and landscape. The red button top-right switches to fullscreen where the browser supports it.",
+      "answer": "Yes. On touch screens you steer with a floating stick that appears where your left thumb lands and jump with the JUMP button, in both portrait and landscape.",
       "question": "Can I play Rooftop Cat on a phone or tablet?"
     },
     {
@@ -51,7 +60,7 @@
       "question": "Is my best score saved?"
     }
   ],
-  "howToPlay": "Run with the arrow keys or A and D, jump with Space, Up or W — hold for a higher leap. Land on new roofs to score, aim for the paw print in the middle, catch fish and milk saucers, and do not let the scrolling roofs carry you off the bottom. On touch screens steer with the floating stick where your left thumb lands and hold the JUMP button for a higher leap. The red button top-right switches to fullscreen.",
+  "howToPlay": "Rooftop Cat is an endless climbing game where you jump from roof to roof without falling off the screen. Run with the arrow keys or A and D, and jump with Space, Up or W; hold for a higher leap. On touchscreens, use the floating stick and JUMP button. Moving off one side brings you back on the other.\n\nEach new roof earns 10 points. A golden paw print landing adds 15, fish give 50, and rare golden fish give 150. Milk forgives one fall. Cracked roofs crumble, awnings bounce you high, some roofs slide, and the city speeds up. Gentle has slower, wider landings and a starting milk shield, Classic is the original climb, and Moonrush is faster, narrower and scores 1.5 times.",
   "orientation": "any",
   "playMode": "SinglePlayer",
   "screenshots": [
